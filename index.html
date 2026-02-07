@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Wowo.ID - Super App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --bg-gradient: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); /* Default Dark Elegant */
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-sub: #94a3b8;
+        }
+
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: 0.3s;
+        }
+
+        /* --- 1. SPLASH SCREEN & LOGIN --- */
+        .full-screen-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-gradient);
+            z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+        
+        .brand-logo {
+            font-size: 3rem; font-weight: 800; letter-spacing: -1px;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: pulse 2s infinite;
+        }
+
+        .login-box {
+            width: 85%; max-width: 350px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            padding: 30px; border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            display: none; /* Hidden by default, shown after splash */
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.8; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- 2. MAIN APP LAYOUT --- */
+        .app-container { display: none; min-height: 100vh; } /* Hidden until login */
+        
+        .sidebar {
+            width: 280px; position: fixed; height: 100vh;
+            background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 30px; display: none; flex-direction: column; z-index: 100;
+        }
+        
+        .main-content {
+            flex: 1; padding: 20px 20px 100px 20px; width: 100%;
+        }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-border);
+            display: flex; justify-content: space-around; padding: 15px;
+            z-index: 1000;
+        }
+
+        @media (min-width: 992px) {
+            .sidebar { display: flex; }
+            .bottom-nav { display: none; }
+            .main-content { margin-left: 280px; padding: 40px; }
+            .mobile-header { display: none; }
+        }
+
+        /* --- UI COMPONENTS --- */
+        .glass-card {
+            background: var(--glass-bg); backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border); border-radius: 24px; padding: 24px;
+            box-shadow: 0 10px 30px -5px rgba(0,0,0,0.2);
+            margin-bottom: 20px; transition: 0.2s;
+        }
+        .glass-card:active { transform: scale(0.98); }
+
+        .form-fluid {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border);
+            color: var(--text-main); border-radius: 12px; padding: 12px;
+        }
+        .form-fluid:focus { background: rgba(255,255,255,0.1); border-color: var(--primary); outline: none; color: var(--text-main); }
+        
+        .btn-glow {
+            background: linear-gradient(135deg, var(--primary), #4338ca); color: white;
+            border: none; padding: 12px; border-radius: 12px; font-weight: 600; width: 100%;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            transition: 0.2s;
+        }
+        .btn-glow:active { transform: scale(0.95); }
+
+        .tab-view { display: none; animation: fadeIn 0.4s; }
+        .tab-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .nav-item { text-align: center; color: var(--text-sub); font-size: 0.75rem; transition: 0.3s; }
+        .nav-item i { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: #818cf8; font-weight: 700; }
+        .nav-item.active i { transform: translateY(-3px); }
+
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen" class="full-screen-overlay">
+        <div id="splash-logo">
+            <h1 class="brand-logo">Wowo.ID</h1>
+            <small class="text-white opacity-50">Your Personal Assistant</small>
+            <div class="mt-4 spinner-border text-primary" role="status" style="width: 2rem; height: 2rem;"></div>
+        </div>
+
+        <div id="login-form" class="login-box">
+            <h3 class="fw-bold mb-1">Selamat Datang</h3>
+            <p class="text-white opacity-75 small mb-4">Siapa nama panggilanmu?</p>
+            
+            <input type="text" id="usernameInput" class="form-control form-fluid mb-3 text-center" placeholder="Contoh: Aldi">
+            <button class="btn btn-glow" onclick="handleLogin()">Masuk Dashboard</button>
+        </div>
+    </div>
+
+    <div id="app-container" class="app-container">
+        
+        <aside class="sidebar">
+            <h3 class="fw-bold mb-5 ps-2 text-white">Wowo<span style="color:var(--primary)">.ID</span></h3>
+            <nav class="d-grid gap-2">
+                <button class="btn text-start text-white opacity-75" onclick="switchTab('home')"><i class="bi bi-wallet2 me-2"></i> Dompet</button>
+                <button class="btn text-start text-white opacity-75" onclick="switchTab('tasks')"><i class="bi bi-list-check me-2"></i> Tugas</button>
+                <button class="btn text-start text-white opacity-75" onclick="switchTab('tools')"><i class="bi bi-grid me-2"></i> Alat</button>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="mobile-header d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <small class="text-white opacity-75" id="dateDisplay">Senin, 12 Feb</small>
+                    <h4 class="fw-bold mb-0">Halo, <span id="userNameDisplay">User</span>! 👋</h4>
+                </div>
+                <div class="bg-white bg-opacity-10 rounded-circle p-2" onclick="toggleTheme()" style="cursor: pointer;">
+                    <i class="bi bi-sun-fill text-warning"></i>
+                </div>
+            </div>
+
+            <div id="tab-home" class="tab-view active">
+                <div class="glass-card position-relative overflow-hidden text-center py-5">
+                    <div class="position-absolute top-0 start-0 w-100 h-100 bg-primary" style="opacity: 0.15; filter: blur(50px); z-index: 0;"></div>
+                    
+                    <div class="position-relative" style="z-index: 1;">
+                        <small class="text-uppercase fw-bold text-white opacity-75 ls-1">Saldo Saat Ini</small>
+                        <h1 class="display-4 fw-bold my-2" id="totalBalance">Rp 0</h1>
+                        
+                        <div class="row g-2 mt-4 px-2">
+                            <div class="col-6"><button class="btn btn-glow bg-success border-0" onclick="showModal('in')"><i class="bi bi-arrow-down"></i> Masuk</button></div>
+                            <div class="col-6"><button class="btn btn-glow bg-danger border-0" onclick="showModal('out')"><i class="bi bi-arrow-up"></i> Keluar</button></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold opacity-75">Riwayat</h6>
+                    <small class="text-danger cursor-pointer" onclick="logout()">Ganti Akun</small>
+                </div>
+                <div id="moneyList" class="row g-3"></div>
+            </div>
+
+            <div id="tab-tasks" class="tab-view">
+                <div class="glass-card">
+                    <h4 class="fw-bold mb-3">Target Hari Ini</h4>
+                    <div class="d-flex gap-2 mb-3">
+                        <input type="text" id="todoInput" class="form-control form-fluid" placeholder="Mau ngapain?">
+                        <button class="btn btn-primary" onclick="addTodo()"><i class="bi bi-plus-lg"></i></button>
+                    </div>
+                    <div id="todoList" class="d-grid gap-2"></div>
+                </div>
+            </div>
+
+            <div id="tab-tools" class="tab-view">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="glass-card text-center h-100" onclick="startTimer()">
+                            <i class="bi bi-stopwatch fs-1 text-warning"></i>
+                            <div class="h4 font-monospace my-2" id="stopwatchDisplay">00:00</div>
+                            <small class="text-white opacity-50">Tap to Start/Stop</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="glass-card text-center h-100" onclick="genPass()">
+                            <i class="bi bi-shield-lock fs-1 text-success"></i>
+                            <div class="h6 font-monospace my-2 text-truncate" id="passOut">******</div>
+                            <small class="text-white opacity-50">Tap Generate</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('home', this)"><i class="bi bi-wallet2"></i>Home</div>
+            <div class="nav-item" onclick="switchTab('tasks', this)"><i class="bi bi-check-circle"></i>Tugas</div>
+            <div class="nav-item" onclick="switchTab('tools', this)"><i class="bi bi-grid"></i>Alat</div>
+        </nav>
+    </div>
+
+    <div class="modal fade" id="trxModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content glass-card border-0 p-0">
+                <div class="modal-body p-4 text-center">
+                    <h5 class="fw-bold mb-3" id="modalTitle">Catat Uang</h5>
+                    <input type="text" id="mDesc" class="form-control form-fluid mb-2" placeholder="Ket (ex: Bakso)">
+                    <input type="number" id="mVal" class="form-control form-fluid mb-3" placeholder="Rp">
+                    <input type="hidden" id="mType">
+                    <button class="btn btn-glow" onclick="saveTrx()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- 1. SYSTEM INIT ---
+        window.addEventListener('load', () => {
+            // Cek apakah user sudah login sebelumnya?
+            const savedName = localStorage.getItem('wowo_username');
+            
+            setTimeout(() => {
+                document.getElementById('splash-logo').style.display = 'none';
+                if (savedName) {
+                    // Jika sudah ada nama, langsung masuk
+                    enterApp(savedName);
+                } else {
+                    // Jika belum, tampilkan form login
+                    document.getElementById('login-form').style.display = 'block';
+                }
+            }, 2000); // Logo tampil selama 2 detik
+            
+            // Set Tanggal
+            document.getElementById('dateDisplay').innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+            loadData();
+        });
+
+        // --- 2. LOGIN LOGIC ---
+        function handleLogin() {
+            const name = document.getElementById('usernameInput').value.trim();
+            if(!name) return alert("Isi nama dulu dong, Bos!");
+            
+            localStorage.setItem('wowo_username', name);
+            enterApp(name);
+        }
+
+        function enterApp(name) {
+            document.getElementById('userNameDisplay').innerText = name;
+            
+            // Animasi transisi layar
+            const screen1 = document.getElementById('welcome-screen');
+            screen1.style.opacity = '0';
+            setTimeout(() => {
+                screen1.style.display = 'none';
+                document.getElementById('app-container').style.display = 'flex';
+            }, 500);
+        }
+
+        function logout() {
+            if(confirm("Mau ganti nama user?")) {
+                localStorage.removeItem('wowo_username');
+                location.reload();
+            }
+        }
+
+        // --- 3. CORE FEATURES ---
+        function switchTab(id, el) {
+            document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-'+id).classList.add('active');
+            
+            if(el) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                el.classList.add('active');
+            }
+        }
+
+        // Finance
+        let trxs = [];
+        const modal = new bootstrap.Modal('#trxModal');
+        function loadData() {
+            trxs = JSON.parse(localStorage.getItem('wowo_fin') || '[]');
+            renderFin();
+            document.getElementById('todoList').innerHTML = localStorage.getItem('wowo_todo') || '';
+        }
+        function showModal(type) {
+            document.getElementById('mType').value = type;
+            document.getElementById('modalTitle').innerText = type === 'in' ? 'Pemasukan' : 'Pengeluaran';
+            modal.show();
+        }
+        function saveTrx() {
+            const d = document.getElementById('mDesc').value;
+            const v = parseInt(document.getElementById('mVal').value);
+            const t = document.getElementById('mType').value;
+            if(!d || !v) return;
+            trxs.unshift({d, v, t, date: new Date().toLocaleDateString()});
+            localStorage.setItem('wowo_fin', JSON.stringify(trxs));
+            renderFin(); modal.hide();
+            document.getElementById('mDesc').value = ''; document.getElementById('mVal').value = '';
+        }
+        function renderFin() {
+            let total = 0;
+            const list = document.getElementById('moneyList');
+            list.innerHTML = '';
+            trxs.forEach(x => {
+                if(x.t === 'in') total += x.v; else total -= x.v;
+                list.innerHTML += `
+                    <div class="col-12">
+                        <div class="glass-card p-3 mb-0 d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle p-2 bg-white bg-opacity-10 text-white"><i class="bi ${x.t==='in'?'bi-arrow-down-left':'bi-arrow-up-right'}"></i></div>
+                                <div><h6 class="mb-0 fw-bold">${x.d}</h6><small class="opacity-50">${x.date}</small></div>
+                            </div>
+                            <span class="${x.t==='in'?'text-success':'text-danger'} fw-bold">${x.t==='in'?'+':'-'} ${x.v.toLocaleString()}</span>
+                        </div>
+                    </div>`;
+            });
+            document.getElementById('totalBalance').innerText = `Rp ${total.toLocaleString()}`;
+        }
+
+        // Todo
+        function addTodo() {
+            const v = document.getElementById('todoInput').value;
+            if(!v) return;
+            const item = `<div class="glass-card p-3 mb-2 d-flex justify-content-between align-items-center">
+                <span onclick="this.classList.toggle('text-decoration-line-through')">${v}</span>
+                <i class="bi bi-trash text-danger" onclick="this.parentElement.remove(); saveTodo()"></i>
+            </div>`;
+            document.getElementById('todoList').insertAdjacentHTML('afterbegin', item);
+            document.getElementById('todoInput').value = ''; saveTodo();
+        }
+        function saveTodo() { localStorage.setItem('wowo_todo', document.getElementById('todoList').innerHTML); }
+
+        // Tools
+        let tInt = null, sec = 0;
+        function startTimer() {
+            if(tInt) { clearInterval(tInt); tInt=null; return; }
+            tInt = setInterval(() => {
+                sec++;
+                const m = Math.floor(sec/60).toString().padStart(2,'0');
+                const s = (sec%60).toString().padStart(2,'0');
+                document.getElementById('stopwatchDisplay').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+        function genPass() {
+            const c = "abcdefghijklmnopqrstuvwxyz0123456789";
+            let r = ""; for(let i=0;i<8;i++) r += c[Math.floor(Math.random()*c.length)];
+            document.getElementById('passOut').innerText = r;
+        }
+
+        function toggleTheme() {
+            const b = document.body;
+            b.setAttribute('data-theme', b.getAttribute('data-theme')==='light'?'dark':'light');
+        }
+    </script>
+</body>
+</html>
